@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Route 25 &mdash; Arkansas Permit Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --asphalt: #171b1a;
+    --asphalt-2: #202624;
+    --sign-green: #1c4b3c;
+    --sign-green-dark: #123328;
+    --sign-yellow: #ffc72c;
+    --cream: #f3eee0;
+    --cream-dim: #cfc9b8;
+    --lane-white: #eef0ea;
+    --ok-green: #4c9a5a;
+    --bad-red: #c1462f;
+    --radius: 10px;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--asphalt), var(--asphalt)) fixed,
+      repeating-linear-gradient(180deg, transparent, transparent 46px, rgba(255,255,255,.045) 46px, rgba(255,255,255,.045) 90px);
+    color:var(--cream);
+    font-family:'Public Sans', system-ui, sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Oswald', sans-serif;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+  }
+  a{color:inherit;}
+
+  /* ---------- Layout shell ---------- */
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* ---------- Header / hero sign ---------- */
+  .hero{
+    position:relative;
+    background:var(--sign-green);
+    border:6px solid var(--lane-white);
+    border-radius:14px;
+    padding:26px 24px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(-45deg, rgba(255,255,255,.035) 0 12px, transparent 12px 24px);
+    pointer-events:none;
+  }
+  .hero-top{display:flex; align-items:center; gap:16px; position:relative;}
+  .shield{
+    flex:0 0 auto;
+    width:62px;height:62px;
+    background:var(--sign-yellow);
+    color:var(--sign-green-dark);
+    border-radius:8px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family:'Oswald',sans-serif; font-weight:700;
+    line-height:1;
+    box-shadow:0 3px 0 rgba(0,0,0,.25);
+    transform:rotate(-2deg);
+  }
+  .shield .sm{font-size:11px; letter-spacing:.08em;}
+  .shield .lg{font-size:26px;}
+  .hero h1{color:var(--cream); font-size:clamp(24px,5vw,34px); margin:0; line-height:1.05; cursor:pointer;}
+  .hero .sub{color:var(--cream-dim); font-family:'Public Sans',sans-serif; text-transform:none; font-size:14px; margin-top:4px;}
+  .mile-dashes{
+    margin-top:20px; height:6px; border-radius:3px;
+    background:repeating-linear-gradient(90deg, var(--sign-yellow) 0 22px, transparent 22px 40px);
+    opacity:.85;
+  }
+
+  /* ---------- Views ---------- */
+  .view{display:none;}
+  .view.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  /* ---------- Main menu ---------- */
+  .menu-intro{color:var(--cream-dim); font-size:14px; line-height:1.6; margin:22px 0 18px;}
+  .menu-grid{display:flex; flex-direction:column; gap:14px;}
+  .menu-card{
+    display:flex; align-items:center; gap:16px;
+    background:var(--sign-green);
+    border:2px solid #2a5c4a;
+    border-radius:10px;
+    padding:18px 20px;
+    cursor:pointer;
+    transition:.15s ease;
+    box-shadow:var(--shadow);
+  }
+  .menu-card:hover{border-color:var(--sign-yellow); transform:translateY(-2px);}
+  .menu-card .exit-badge{
+    flex:0 0 auto;
+    width:54px; height:54px;
+    background:var(--cream);
+    color:var(--sign-green-dark);
+    border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Oswald',sans-serif; font-weight:700; font-size:22px;
+  }
+  .menu-card .menu-text{flex:1;}
+  .menu-card h3{margin:0 0 4px; color:var(--cream); font-size:18px;}
+  .menu-card p{margin:0; color:var(--cream-dim); font-size:13px; text-transform:none; font-family:'Public Sans',sans-serif;}
+  .menu-card .arrow{color:var(--sign-yellow); font-size:22px; flex:0 0 auto;}
+  .menu-stats{
+    margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--cream-dim);
+    justify-content:center;
+  }
+  .menu-stats span{
+    background:var(--asphalt-2); border:1px solid #333c39; padding:6px 12px; border-radius:20px;
+  }
+
+  .card-surface{
+    background:var(--asphalt-2);
+    border:1px solid #33403a;
+    border-radius:var(--radius);
+    padding:24px;
+    box-shadow:var(--shadow);
+    margin-bottom:14px;
+  }
+
+  /* ---------- Flashcards ---------- */
+  .fc-meta{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; font-size:13px; color:var(--cream-dim);}
+  .fc-cat{
+    background:var(--sign-green); color:var(--cream);
+    padding:4px 10px; border-radius:20px; font-size:12px;
+    font-family:'Oswald',sans-serif; letter-spacing:.05em; text-transform:uppercase;
+  }
+  .flashcard{
+    perspective:1200px;
+    height:250px;
+    cursor:pointer;
+  }
+  .flashcard-inner{
+    position:relative; width:100%; height:100%;
+    transition:transform .5s cubic-bezier(.4,.2,.2,1);
+    transform-style:preserve-3d;
+  }
+  .flashcard.flipped .flashcard-inner{transform:rotateY(180deg);}
+  .fc-face{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    text-align:center;
+    padding:26px;
+    font-size:19px;
+    line-height:1.4;
+  }
+  .fc-front{background:var(--cream); color:var(--asphalt); font-weight:600;}
+  .fc-back{
+    background:var(--sign-green);
+    color:var(--cream);
+    transform:rotateY(180deg);
+    font-size:16px;
+    font-weight:500;
+    flex-direction:column;
+    gap:10px;
+  }
+  .fc-back .answer{
+    font-family:'Oswald',sans-serif;
+    text-transform:uppercase;
+    color:var(--sign-yellow);
+    font-size:15px;
+    letter-spacing:.03em;
+  }
+  .fc-hint{text-align:center; font-size:12px; color:var(--cream-dim); margin-top:10px;}
+  .fc-controls{display:flex; gap:10px; margin-top:18px;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font-family:'Oswald',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    font-size:13px;
+    font-weight:600;
+    padding:12px 18px;
+    border-radius:7px;
+    border:2px solid var(--sign-yellow);
+    background:transparent;
+    color:var(--sign-yellow);
+    cursor:pointer;
+    transition:.15s ease;
+    flex:1;
+  }
+  .btn:hover{background:var(--sign-yellow); color:var(--sign-green-dark);}
+  .btn.solid{background:var(--sign-yellow); color:var(--sign-green-dark);}
+  .btn.solid:hover{filter:brightness(1.08);}
+  .btn.ghost{border-color:#465049; color:var(--cream-dim);}
+  .btn.ghost:hover{border-color:var(--cream-dim); background:transparent; color:var(--cream);}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn:disabled:hover{background:transparent; color:var(--sign-yellow);}
+  .btn.back{width:100%; margin-top:4px;}
+
+  /* ---------- Quiz / Marathon shared ---------- */
+  .progress-row{display:flex; align-items:center; gap:12px; margin-bottom:18px; font-size:13px; color:var(--cream-dim);}
+  .progress-track{
+    flex:1; height:10px; border-radius:6px; background:#0e1210; overflow:hidden;
+    border:1px solid #333c39;
+  }
+  .progress-fill{height:100%; background:var(--sign-yellow); width:0%; transition:width .3s ease;}
+  .strikes{display:flex; gap:5px;}
+  .strike-dot{width:10px; height:10px; border-radius:50%; background:#333c39; border:1px solid #465049;}
+  .strike-dot.used{background:var(--bad-red); border-color:var(--bad-red);}
+
+  .q-cat{font-size:12px; letter-spacing:.06em; color:var(--sign-yellow); text-transform:uppercase; font-family:'Oswald',sans-serif; margin-bottom:8px;}
+  .q-text{font-size:19px; font-weight:600; margin-bottom:20px; line-height:1.4;}
+  .choices{display:flex; flex-direction:column; gap:10px;}
+  .choice{
+    text-align:left;
+    padding:14px 16px;
+    background:var(--asphalt);
+    border:2px solid #333c39;
+    border-radius:8px;
+    color:var(--cream);
+    font-size:15px;
+    cursor:pointer;
+    transition:.12s ease;
+  }
+  .choice:hover:not(:disabled){border-color:var(--sign-yellow);}
+  .choice:disabled{cursor:default;}
+  .choice.correct{background:rgba(76,154,90,.18); border-color:var(--ok-green); color:#bfe8c6;}
+  .choice.wrong{background:rgba(193,70,47,.18); border-color:var(--bad-red); color:#f3c6bb;}
+  .choice.dim{opacity:.5;}
+
+  .feedback{
+    margin-top:16px; padding:14px 16px; border-radius:8px;
+    font-size:14px; line-height:1.5; display:none;
+  }
+  .feedback.show{display:block; animation:fade .2s ease;}
+  .feedback.ok{background:rgba(76,154,90,.14); border:1px solid var(--ok-green); color:#cfead4;}
+  .feedback.bad{background:rgba(193,70,47,.14); border:1px solid var(--bad-red); color:#f3d2c8;}
+  .feedback .lbl{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.04em; font-size:13px; display:block; margin-bottom:4px;}
+
+  .footer-row{display:flex; gap:10px; margin-top:20px;}
+
+  /* result screen */
+  .result{text-align:center; padding:20px 10px;}
+  .result .badge{
+    width:110px; height:110px; border-radius:50%;
+    margin:0 auto 18px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Oswald',sans-serif; font-weight:700; font-size:30px;
+    border:5px solid var(--lane-white);
+  }
+  .result .badge.pass{background:var(--ok-green); color:#0d1a0f;}
+  .result .badge.fail{background:var(--bad-red); color:#2a0f0a;}
+  .result h2{margin:0 0 8px; font-size:26px;}
+  .result p{color:var(--cream-dim); margin:0 0 24px; font-size:14px;}
+  .result-stats{display:flex; justify-content:center; gap:28px; margin-bottom:26px;}
+  .result-stats div{text-align:center;}
+  .result-stats .num{font-family:'Oswald',sans-serif; font-size:26px; color:var(--sign-yellow);}
+  .result-stats .lbl{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--cream-dim);}
+
+  .review-list{margin-top:10px; text-align:left; max-height:340px; overflow-y:auto; display:none;}
+  .review-list.show{display:block;}
+  .review-item{padding:12px 0; border-bottom:1px solid #33403a; font-size:13px;}
+  .review-item:last-child{border-bottom:none;}
+  .review-item .q{font-weight:600; margin-bottom:4px;}
+  .review-item .ans{color:var(--cream-dim);}
+  .review-item.wrong .ans .you{color:#f3a189;}
+  .review-item .ans .correct-ans{color:#a9dcb0;}
+
+  .intro-copy{color:var(--cream-dim); font-size:14px; line-height:1.6; margin-bottom:18px;}
+  .disclaimer{
+    margin-top:26px; font-size:12px; color:var(--cream-dim); text-align:center; line-height:1.6;
+    border-top:1px solid #2a322e; padding-top:16px;
+  }
+
+  @media (max-width:520px){
+    .flashcard{height:290px;}
+    .result-stats{gap:18px;}
+    .menu-card{padding:14px 16px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="shield"><span class="sm">ARK</span><span class="lg">25</span></div>
+      <div>
+        <h1 id="home-link" title="Back to menu">Route 25 Permit Prep</h1>
+        <div class="sub">Study the rules of the road before your Arkansas learner's permit test.</div>
+      </div>
+    </div>
+    <div class="mile-dashes"></div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div class="view active" id="view-menu">
+    <p class="menu-intro">Pick your route. Every quiz and marathon run pulls questions in a fresh random order, so no two runs look the same.</p>
+    <div class="menu-grid">
+      <div class="menu-card" data-goto="flash">
+        <div class="exit-badge">FC</div>
+        <div class="menu-text">
+          <h3>Flashcards</h3>
+          <p>Flip through the full question bank at your own pace, in shuffled order.</p>
+        </div>
+        <div class="arrow">&rarr;</div>
+      </div>
+      <div class="menu-card" data-goto="quiz">
+        <div class="exit-badge">25</div>
+        <div class="menu-text">
+          <h3>25-Question Quiz</h3>
+          <p>Mirrors the real test: 25 random questions, fail if you miss more than 5.</p>
+        </div>
+        <div class="arrow">&rarr;</div>
+      </div>
+      <div class="menu-card" data-goto="marathon">
+        <div class="exit-badge">&infin;</div>
+        <div class="menu-text">
+          <h3>Marathon Mode</h3>
+          <p>Every question in the bank, instant feedback after each one, no fail condition.</p>
+        </div>
+        <div class="arrow">&rarr;</div>
+      </div>
+    </div>
+    <div class="menu-stats">
+      <span id="menu-total-count">Loading bank&hellip;</span>
+      <span id="menu-cat-count"></span>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div class="view" id="view-flash">
+    <div class="card-surface">
+      <div class="fc-meta">
+        <span id="fc-cat" class="fc-cat">Category</span>
+        <span id="fc-count">1 / 50</span>
+      </div>
+      <div class="flashcard" id="flashcard">
+        <div class="flashcard-inner">
+          <div class="fc-face fc-front" id="fc-front">Loading&hellip;</div>
+          <div class="fc-face fc-back" id="fc-back">
+            <span class="answer" id="fc-answer"></span>
+            <span id="fc-explain"></span>
+          </div>
+        </div>
+      </div>
+      <div class="fc-hint">Tap the card to flip it</div>
+      <div class="fc-controls">
+        <button class="btn ghost" id="fc-prev">&larr; Prev</button>
+        <button class="btn" id="fc-shuffle">Shuffle</button>
+        <button class="btn solid" id="fc-next">Next &rarr;</button>
+      </div>
+    </div>
+    <button class="btn ghost back" data-goto="menu">&larr; Back to Menu</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="view" id="view-quiz">
+    <div class="card-surface" id="quiz-setup">
+      <h3 style="margin-top:0;">25-Question Permit Quiz</h3>
+      <p class="intro-copy">Just like test day: 25 random questions, drawn fresh from the full bank each run. Miss more than 5 and it's a fail &mdash; just like the real 80% passing score. You'll get instant feedback after every answer.</p>
+      <button class="btn solid" id="quiz-start" style="width:100%;">Start Quiz</button>
+    </div>
+    <div class="card-surface" id="quiz-play" style="display:none;">
+      <div class="progress-row">
+        <span id="quiz-progress-label">Q1 / 25</span>
+        <div class="progress-track"><div class="progress-fill" id="quiz-progress-fill"></div></div>
+        <div class="strikes" id="quiz-strikes"></div>
+      </div>
+      <div class="q-cat" id="quiz-cat">Category</div>
+      <div class="q-text" id="quiz-question">Question text</div>
+      <div class="choices" id="quiz-choices"></div>
+      <div class="feedback" id="quiz-feedback"></div>
+      <div class="footer-row">
+        <button class="btn ghost" id="quiz-quit">Quit</button>
+        <button class="btn solid" id="quiz-next" style="display:none;">Next Question &rarr;</button>
+      </div>
+    </div>
+    <div class="card-surface" id="quiz-result" style="display:none;">
+      <div class="result">
+        <div class="badge" id="quiz-badge">--</div>
+        <h2 id="quiz-result-title">Result</h2>
+        <p id="quiz-result-sub">Summary</p>
+        <div class="result-stats">
+          <div><div class="num" id="quiz-stat-correct">0</div><div class="lbl">Correct</div></div>
+          <div><div class="num" id="quiz-stat-wrong">0</div><div class="lbl">Missed</div></div>
+        </div>
+        <div class="footer-row">
+          <button class="btn ghost" id="quiz-review-toggle">Review Answers</button>
+          <button class="btn solid" id="quiz-retry">Try Again</button>
+        </div>
+        <div class="review-list" id="quiz-review-list"></div>
+      </div>
+    </div>
+    <button class="btn ghost back" data-goto="menu">&larr; Back to Menu</button>
+  </div>
+
+  <!-- MARATHON -->
+  <div class="view" id="view-marathon">
+    <div class="card-surface" id="marathon-setup">
+      <h3 style="margin-top:0;">Marathon Mode</h3>
+      <p class="intro-copy">Every question in the bank, back to back in a fresh shuffled order, with instant feedback after each one. No fail condition &mdash; this is pure repetition to lock the rules in before test day.</p>
+      <button class="btn solid" id="marathon-start" style="width:100%;">Start Marathon (<span id="marathon-total-btn">50</span> Questions)</button>
+    </div>
+    <div class="card-surface" id="marathon-play" style="display:none;">
+      <div class="progress-row">
+        <span id="marathon-progress-label">Q1 / 50</span>
+        <div class="progress-track"><div class="progress-fill" id="marathon-progress-fill"></div></div>
+        <span id="marathon-score">0 correct</span>
+      </div>
+      <div class="q-cat" id="marathon-cat">Category</div>
+      <div class="q-text" id="marathon-question">Question text</div>
+      <div class="choices" id="marathon-choices"></div>
+      <div class="feedback" id="marathon-feedback"></div>
+      <div class="footer-row">
+        <button class="btn ghost" id="marathon-quit">Quit</button>
+        <button class="btn solid" id="marathon-next" style="display:none;">Next Question &rarr;</button>
+      </div>
+    </div>
+    <div class="card-surface" id="marathon-result" style="display:none;">
+      <div class="result">
+        <div class="badge pass" id="marathon-badge">&#127942;</div>
+        <h2>Marathon Complete</h2>
+        <p id="marathon-result-sub">Summary</p>
+        <div class="result-stats">
+          <div><div class="num" id="marathon-stat-correct">0</div><div class="lbl">Correct</div></div>
+          <div><div class="num" id="marathon-stat-wrong">0</div><div class="lbl">Missed</div></div>
+        </div>
+        <div class="footer-row">
+          <button class="btn ghost" id="marathon-review-toggle">Review Missed</button>
+          <button class="btn solid" id="marathon-retry">Run Again</button>
+        </div>
+        <div class="review-list" id="marathon-review-list"></div>
+      </div>
+    </div>
+    <button class="btn ghost back" data-goto="menu">&larr; Back to Menu</button>
+  </div>
+
+  <div class="disclaimer">
+    These are original practice questions covering common Arkansas driver's-manual topics &mdash; they are not official Arkansas State Police exam questions.<br>
+    Always confirm current rules against the official Arkansas Driver's Handbook before test day.
+  </div>
+</div>
+
+<script>
+/* ======================= QUESTION BANK ======================= */
+const QUESTIONS = [
+/* ---- Permit & Licensing ---- */
+{cat:"Permit & Licensing", q:"In Arkansas, what is the minimum age to apply for a learner's permit?", choices:["14","15","16","18"], a:0, ex:"Arkansas allows a learner's permit starting at age 14, with supervised driving requirements."},
+{cat:"Permit & Licensing", q:"While driving on a learner's permit, who must be seated beside you?", choices:["Any adult passenger","A licensed driver at least 21 years old (or as specified by your permit restrictions)","No one is required","A parent only, regardless of age"], a:1, ex:"Permit holders must drive with a qualified licensed supervising driver in the front seat."},
+{cat:"Permit & Licensing", q:"How many total multiple-choice questions are on the Arkansas written knowledge test?", choices:["10","15","25","40"], a:2, ex:"The Arkansas knowledge test consists of 25 multiple-choice questions."},
+{cat:"Permit & Licensing", q:"What score do you need to pass the Arkansas written knowledge test?", choices:["60%","70%","80%","90%"], a:2, ex:"You need at least 80% correct (20 of 25 questions) to pass."},
+{cat:"Permit & Licensing", q:"Where must you take the official Arkansas knowledge test?", choices:["Online at home","At an Arkansas State Police Driver Testing location","At any public library","By mail"], a:1, ex:"The official knowledge test must be taken in person at an authorized testing location, not online."},
+{cat:"Permit & Licensing", q:"Before a permit or license can be issued, an applicant must pass a:", choices:["Physical fitness test","Vision screening","Written essay","Vehicle maintenance test"], a:1, ex:"A vision screening is required to confirm an applicant meets minimum eyesight standards for driving."},
+{cat:"Permit & Licensing", q:"An applicant under 18 typically must also provide:", choices:["Proof of school enrollment and parental/guardian consent","A separate insurance policy in their own name","A commercial driving log","Nothing beyond what adults provide"], a:0, ex:"Minors generally need proof of school enrollment and a parent or guardian's consent to apply."},
+{cat:"Permit & Licensing", q:"The typical path to a full, unrestricted license in a graduated system is:", choices:["Full license immediately at 14","Learner's permit, then an intermediate license, then a full license","Intermediate license first, then a permit","There is no staged process"], a:1, ex:"Graduated licensing moves new drivers through a permit stage, an intermediate stage with restrictions, and finally a full license."},
+{cat:"Permit & Licensing", q:"A learner's permit generally restricts you to:", choices:["Driving alone at any time","Driving only with a qualified supervising licensed driver present","Driving only on interstate highways","Driving only during daylight with no other conditions"], a:1, ex:"A permit is a supervised-driving stage; you're expected to always have a qualified licensed driver with you."},
+{cat:"Permit & Licensing", q:"When applying for a permit, you should expect to show proof of:", choices:["Identity, residency, and legal presence","Only your Social Security card","Only a utility bill","Nothing; a verbal statement is enough"], a:0, ex:"Applicants must generally document their identity, Arkansas residency, and legal presence in the U.S."},
+
+/* ---- Right-of-Way ---- */
+{cat:"Right-of-Way", q:"At an intersection with no signs or signals, who has the right-of-way?", choices:["The faster vehicle","The vehicle already in the intersection or arriving first","The vehicle turning left","The larger vehicle"], a:1, ex:"At an uncontrolled intersection, yield to whoever entered first; if arriving together, yield to the vehicle on your right."},
+{cat:"Right-of-Way", q:"Two vehicles reach a four-way stop at the same time. Who goes first?", choices:["The vehicle on the left","The vehicle on the right","Whoever honks first","The larger vehicle"], a:1, ex:"When vehicles arrive simultaneously at a four-way stop, the driver on the left yields to the driver on the right."},
+{cat:"Right-of-Way", q:"When must you yield to pedestrians in a marked crosswalk?", choices:["Only if they wave at you","Only at night","Whenever a pedestrian is in the crosswalk","Only if a crossing guard is present"], a:2, ex:"Drivers must yield to pedestrians who are in or entering a marked or unmarked crosswalk."},
+{cat:"Right-of-Way", q:"You are approaching a roundabout. Who typically has the right-of-way?", choices:["Vehicles entering the roundabout","Vehicles already circulating in the roundabout","Whoever is turning right","Whoever arrived first, regardless of position"], a:1, ex:"Traffic already inside a roundabout has the right-of-way over vehicles entering it."},
+{cat:"Right-of-Way", q:"When turning left at an intersection, you must yield to:", choices:["Oncoming traffic and pedestrians", "Only vehicles behind you","Only vehicles signaling right","No one, since you have a green light"], a:0, ex:"A left-turning driver must yield to oncoming vehicles and any pedestrians before completing the turn, even with a green light."},
+{cat:"Right-of-Way", q:"When you hear a siren and see flashing lights approaching from behind, you should:", choices:["Speed up to get out of the way","Pull to the right edge of the road and stop until it passes","Stop immediately in your current lane","Ignore it unless it's directly behind you"], a:1, ex:"Move to the right and stop to give emergency vehicles a clear path, unless directed otherwise."},
+{cat:"Right-of-Way", q:"When merging onto a road, the vehicle already traveling on that road generally:", choices:["Must yield to the merging vehicle","Has the right-of-way over the merging vehicle","Must stop completely","Has no priority at all"], a:1, ex:"Traffic already established in the lane has priority; merging traffic must find a safe gap."},
+{cat:"Right-of-Way", q:"At a stop sign, if a car on the cross street has already come to a complete stop before you arrive, you should:", choices:["Proceed first since you didn't have to stop as long","Let it proceed first since it stopped and can be treated as arriving first","Both proceed at the same time","Honk to claim the right-of-way"], a:1, ex:"A vehicle that stopped and is ready to go before you arrive is generally treated as having arrived first."},
+{cat:"Right-of-Way", q:"You should always yield the right-of-way to a pedestrian using a white cane or being guided by a service animal because:", choices:["It's optional courtesy only","They may be visually impaired and unable to see your vehicle","It's only required in school zones","Only police officers must yield to them"], a:1, ex:"A white cane or guide dog typically indicates a visually impaired pedestrian who cannot see approaching traffic."},
+{cat:"Right-of-Way", q:"When two vehicles approach an intersection from opposite directions and both want to turn left, they should generally:", choices:["Pass in front of each other, nose to nose","Pass each other driver's side to driver's side","Whoever is bigger goes first","Both wait for a police officer"], a:1, ex:"Opposing left-turning vehicles typically pass each other driver's side to driver's side to keep sightlines clear."},
+
+/* ---- Regulatory Signs ---- */
+{cat:"Regulatory Signs", q:"What shape is a standard Stop sign?", choices:["Triangle","Diamond","Octagon","Circle"], a:2, ex:"Stop signs are eight-sided (octagon) so they're recognizable even from behind."},
+{cat:"Regulatory Signs", q:"A triangular sign with a red border and white background means:", choices:["Stop","Yield","No entry","Railroad crossing ahead"], a:1, ex:"A downward-pointing red-and-white triangle is a Yield sign."},
+{cat:"Regulatory Signs", q:"A red circle with a red diagonal bar over a symbol means:", choices:["That action or movement is prohibited","That action is required","Caution, proceed slowly","Information only, not a rule"], a:0, ex:"A red circle-and-slash symbol tells you that movement or action is not allowed."},
+{cat:"Regulatory Signs", q:"Most regulatory signs (like speed limits) are typically what color scheme?", choices:["Orange background, black text","White or black background with contrasting letters","Green background, red text","Brown background, yellow text"], a:1, ex:"Regulatory signs commonly use white or black backgrounds with strongly contrasting lettering for legal requirements like speed limits."},
+{cat:"Regulatory Signs", q:"A rectangular sign with a arrow and the words 'ONE WAY' means:", choices:["Traffic flows in both directions","Traffic flows only in the direction of the arrow","The road is closed","You may park on that street"], a:1, ex:"A One Way sign indicates all traffic on that street or lane travels only in the arrow's direction."},
+{cat:"Regulatory Signs", q:"A 'No U-Turn' sign means you:", choices:["May still U-turn if no other traffic is present","May not make a U-turn at that location","May only U-turn at night","May U-turn only in a marked lane"], a:1, ex:"A posted No U-Turn sign prohibits U-turns at that specific location, regardless of traffic."},
+{cat:"Regulatory Signs", q:"A 'Wrong Way' sign facing you generally means:", choices:["You are driving against traffic and should safely stop and turn around","It's a warning about a curve","It only applies to trucks","You should speed up to clear the area"], a:0, ex:"If you see a Wrong Way sign facing you, you are likely traveling against traffic; stop safely and correct course."},
+{cat:"Regulatory Signs", q:"A speed limit sign shows the:", choices:["Suggested minimum speed only","Legal maximum speed under normal, good conditions","Speed required at all times regardless of conditions","Speed for emergency vehicles only"], a:1, ex:"Posted speed limits are the maximum legal speed under favorable conditions, not a target you must always hit."},
+{cat:"Regulatory Signs", q:"A sign reading 'DO NOT ENTER' at the start of a ramp or road means:", choices:["Entry is allowed for local traffic only","No vehicles may enter from that direction","Only bicycles may enter","Entry is allowed after 10pm"], a:1, ex:"Do Not Enter signs mark roadways, like exit ramps, where entering from that direction is prohibited."},
+{cat:"Regulatory Signs", q:"Lane-use control signs with arrows above each lane tell you:", choices:["Which movements (through, left, right) are allowed from each lane","The distance to the next town","The speed limit for that lane only","Which lane is closed for cleaning"], a:0, ex:"Overhead or roadside lane-use signs show which turning or through movements are permitted from each lane."},
+
+/* ---- Warning Signs ---- */
+{cat:"Warning Signs", q:"A diamond-shaped yellow sign is generally used to indicate:", choices:["Regulatory speed limits","A warning about upcoming road conditions","Route numbers","Construction zones only"], a:1, ex:"Yellow diamond signs warn of upcoming hazards or changes in road conditions, such as curves or crossings."},
+{cat:"Warning Signs", q:"A round, yellow sign is most commonly used to warn of:", choices:["An upcoming railroad crossing","A hospital ahead","A rest area","A toll booth"], a:0, ex:"The circular yellow sign is one of the few round signs and specifically warns of a railroad crossing ahead."},
+{cat:"Warning Signs", q:"A pennant-shaped (triangular flag) yellow/orange sign along the road usually marks:", choices:["A rest area","The start of a no-passing zone","A speed limit change","A hospital zone"], a:1, ex:"A pennant-shaped sign marks the beginning of a no-passing zone on a two-lane road."},
+{cat:"Warning Signs", q:"School zone signs are typically what distinctive color?", choices:["Standard yellow","Fluorescent yellow-green","Orange","Blue"], a:1, ex:"Many school zone and school crossing signs use a fluorescent yellow-green color for extra visibility."},
+{cat:"Warning Signs", q:"A sign warning of a sharp curve ahead tells you to:", choices:["Maintain your current speed no matter what","Reduce speed appropriately before entering the curve","Speed up to get through it quickly","Only slow down if it's raining"], a:1, ex:"Curve warning signs are a cue to reduce speed before you enter the curve, not while already in it."},
+{cat:"Warning Signs", q:"A warning sign showing two arrows merging into one indicates:", choices:["A lane or road merging with your route ahead","A dead end","A divided highway begins","Two-way traffic ahead"], a:0, ex:"A merge sign warns that another lane of traffic will be joining your road ahead."},
+{cat:"Warning Signs", q:"A sign showing a deer symbol warns drivers to:", choices:["Ignore it unless deer are visible","Watch for animals crossing the road, especially at dawn/dusk","Only worry about it during hunting season","Speed up through that stretch"], a:1, ex:"Deer crossing signs mark areas with frequent animal crossings; be especially alert around dawn and dusk."},
+{cat:"Warning Signs", q:"A low clearance sign warns drivers of:", choices:["A narrow lane ahead","A bridge or overpass with limited vertical clearance","A steep downhill grade","A speed bump"], a:1, ex:"Low clearance signs warn tall vehicles of bridges, tunnels, or overpasses they may not fit under."},
+{cat:"Warning Signs", q:"A sign showing two opposing arrows warns that:", choices:["The road ahead has two-way traffic (you may be leaving a divided highway)","A divided highway begins","There's a one-way street ahead","Passing is encouraged"], a:0, ex:"This warns that you're entering a section with traffic moving in both directions, often after a divided highway ends."},
+{cat:"Warning Signs", q:"A warning sign is best understood as telling drivers to:", choices:["Stop immediately","Anticipate and prepare for a change in road conditions ahead","Ignore posted speed limits","Follow other drivers closely"], a:1, ex:"Warning signs give advance notice so you can adjust speed or position before reaching a hazard or change."},
+
+/* ---- Guide & Work-Zone Signs ---- */
+{cat:"Guide & Work-Zone Signs", q:"Green road signs are generally used for:", choices:["Warnings","Guide information like directions, distances, and exits","Construction zones","Regulations like speed limits"], a:1, ex:"Green signs typically provide guide information such as directions, mile markers, and exit numbers."},
+{cat:"Guide & Work-Zone Signs", q:"Blue road signs typically indicate:", choices:["Motorist services like gas, food, or hospitals","Regulatory speed limits","School zones","Construction zones"], a:0, ex:"Blue signs usually point out services for travelers, such as fuel, food, lodging, or hospitals."},
+{cat:"Guide & Work-Zone Signs", q:"Brown road signs generally indicate:", choices:["Hospitals and emergency services","Recreational or cultural points of interest, like parks","Speed limits","Construction warnings"], a:1, ex:"Brown signs typically guide drivers to parks, historic sites, and other recreational areas."},
+{cat:"Guide & Work-Zone Signs", q:"Orange-colored road signs are used for:", choices:["School zones","Construction and work zones","Hospitals","Scenic routes"], a:1, ex:"Orange signage specifically marks construction and maintenance work zones."},
+{cat:"Guide & Work-Zone Signs", q:"In many states, fines for traffic violations in an active work zone are:", choices:["Reduced compared to normal","The same as anywhere else","Often increased or doubled","Not enforced at all"], a:2, ex:"Many jurisdictions impose higher, sometimes doubled, fines for violations committed in active work zones."},
+{cat:"Guide & Work-Zone Signs", q:"When a flagger is directing traffic in a work zone, you should:", choices:["Ignore them and follow the posted signs only","Follow the flagger's instructions, which override normal signs and signals","Stop no matter what they signal","Only follow them if they are a police officer"], a:1, ex:"A flagger's instructions take priority over normal signs and signals while a work zone is active."},
+{cat:"Guide & Work-Zone Signs", q:"Temporary orange work-zone signs compared to permanent signs should be treated as:", choices:["Optional suggestions","Just as binding as permanent traffic signs","Only relevant to construction workers","Ignorable at night"], a:1, ex:"Temporary work-zone signage carries the same legal weight as permanent signs while posted."},
+{cat:"Guide & Work-Zone Signs", q:"Reduced speed limits posted in a work zone apply:", choices:["Only when workers are visibly present","At all times the signs are posted, unless stated otherwise","Only on weekdays","Only to commercial trucks"], a:1, ex:"Work zone speed limits generally apply whenever posted, whether or not workers happen to be visible at that moment."},
+
+/* ---- Signals & Markings ---- */
+{cat:"Signals & Markings", q:"A flashing red traffic light should be treated the same as a:", choices:["Yield sign","Stop sign","Green light","Do Not Enter sign"], a:1, ex:"A flashing red signal means come to a complete stop, then proceed when safe, just like a stop sign."},
+{cat:"Signals & Markings", q:"A flashing yellow traffic light means you should:", choices:["Stop completely, then proceed","Slow down and proceed with caution","Speed up to clear the intersection","Treat it as a Do Not Enter sign"], a:1, ex:"Flashing yellow means proceed with caution; no full stop is required."},
+{cat:"Signals & Markings", q:"What does a solid yellow line on your side of the center line mean?", choices:["Passing is allowed when safe","Passing is not allowed on your side","The road is one-way","You may park along that line"], a:1, ex:"A solid yellow line on your side of the centerline prohibits passing from your lane."},
+{cat:"Signals & Markings", q:"Broken white lines between lanes moving in the same direction mean:", choices:["Lane changes are prohibited","Lane changes are permitted when safe","You are entering a one-way street","You must merge immediately"], a:1, ex:"Broken (dashed) white lines separate same-direction lanes and permit changing lanes when it's safe."},
+{cat:"Signals & Markings", q:"A green arrow pointing left, shown with a red light, means:", choices:["You may not turn left under any circumstance","You may turn left, yielding to any pedestrians", "You must stop and wait for a green circle","Left turns are permanently banned here"], a:1, ex:"A green arrow gives a protected turn; still watch for and yield to pedestrians who may be crossing."},
+{cat:"Signals & Markings", q:"A double solid yellow line down the center of a road means:", choices:["Passing is allowed from either side","Passing is prohibited from both directions","It's a pedestrian crossing","It marks a bike lane"], a:1, ex:"Double solid yellow lines prohibit passing for traffic traveling in either direction."},
+{cat:"Signals & Markings", q:"A solid white line painted across your lane at an intersection tells you to:", choices:["Stop before that line, not necessarily at the sign itself","Continue past it regardless of the signal","It marks a passing zone","It's only for pedestrians"], a:0, ex:"The stop line marks exactly where you should stop, which may be short of the actual stop sign or signal."},
+{cat:"Signals & Markings", q:"A center lane marked with painted arrows pointing in both directions is typically a:", choices:["Passing lane for high-speed travel","Two-way left-turn lane shared by traffic from both directions","Bike lane","Emergency stopping lane"], a:1, ex:"This shared center lane lets traffic from either direction use it briefly to complete a left turn."},
+{cat:"Signals & Markings", q:"At a railroad crossing, flashing red lights and a lowered crossing arm mean you should:", choices:["Proceed if no train is visible","Stop and wait until the lights stop flashing and the arm rises","Drive around the arm carefully","Honk and proceed slowly"], a:1, ex:"Never attempt to drive around a lowered crossing arm; wait until it fully rises and lights stop flashing."},
+{cat:"Signals & Markings", q:"Unless a sign prohibits it, turning right on a red light is generally allowed after:", choices:["Slowing down only, no full stop needed","Coming to a complete stop and yielding to traffic and pedestrians","Honking to alert other drivers","Waiting for a green light only"], a:1, ex:"A right turn on red is typically legal only after a full stop and yielding to cross traffic and pedestrians, unless posted otherwise."},
+
+/* ---- Speed & Following Distance ---- */
+{cat:"Speed & Following", q:"On a dry road, what is a commonly recommended minimum following distance behind another vehicle?", choices:["1 second","3 seconds","10 seconds","No specific guideline is needed"], a:1, ex:"A 3-second following distance is a widely used minimum guideline in good conditions; increase it in poor conditions."},
+{cat:"Speed & Following", q:"When conditions are wet or visibility is poor, your following distance should:", choices:["Stay the same","Decrease","Increase","Be eliminated entirely"], a:2, ex:"Following distance should increase in rain, fog, or other reduced-visibility or low-traction conditions."},
+{cat:"Speed & Following", q:"Unless otherwise posted, in Arkansas the maximum speed limit on rural interstate highways is typically:", choices:["55 mph","60 mph","70 mph","80 mph"], a:2, ex:"Arkansas's default rural interstate speed limit is commonly posted at 70 mph, though some stretches may vary."},
+{cat:"Speed & Following", q:"Speed limits posted on signs represent:", choices:["The minimum safe speed at all times","The maximum legal speed under ideal conditions","A suggestion that can be freely exceeded","The required speed regardless of conditions"], a:1, ex:"Posted limits are the maximum allowed under good conditions; you must slow further when conditions require it."},
+{cat:"Speed & Following", q:"In a designated school zone during posted hours, you should:", choices:["Maintain the normal posted speed","Slow to the reduced school-zone speed limit","Speed up to clear the area quickly","Only slow down if children are visible"], a:1, ex:"School zones have reduced speed limits during posted times regardless of whether children are currently visible."},
+{cat:"Speed & Following", q:"When following a large truck, you should generally leave:", choices:["Less following distance since trucks brake quickly","More following distance, since trucks need more room to stop and have larger blind spots","No extra distance is needed","Only extra distance at night"], a:1, ex:"Large trucks take longer to stop and have bigger blind spots, so extra following distance is safer."},
+{cat:"Speed & Following", q:"Tailgating (following too closely) primarily increases the risk of:", choices:["Running out of fuel","A rear-end collision if the vehicle ahead stops suddenly","Getting a mechanical failure","Improving fuel efficiency"], a:1, ex:"Following too closely leaves no time to react if the vehicle ahead brakes suddenly, leading to rear-end crashes."},
+{cat:"Speed & Following", q:"As your speed increases, the distance needed to stop your vehicle:", choices:["Stays exactly the same","Decreases slightly","Increases, and not just in simple proportion to speed","Becomes irrelevant"], a:2, ex:"Stopping distance grows sharply as speed increases, more than a simple one-to-one relationship."},
+{cat:"Speed & Following", q:"The 'basic speed rule' means a driver must:", choices:["Always drive at the posted maximum speed","Adjust speed to be safe and reasonable for current conditions, even below the limit","Match the speed of the fastest nearby vehicle","Never drive below the posted minimum"], a:1, ex:"Even a legal speed limit can be unsafe in poor conditions; the basic speed rule requires adjusting accordingly."},
+
+/* ---- Alcohol & Drugs ---- */
+{cat:"Alcohol & Drugs", q:"For drivers 21 and older in Arkansas, the illegal Blood Alcohol Concentration (BAC) limit is:", choices:["0.02%","0.04%","0.08%","0.10%"], a:2, ex:"The standard legal BAC limit for drivers 21 and older is 0.08%."},
+{cat:"Alcohol & Drugs", q:"Arkansas's law for drivers under 21 caught with any measurable alcohol is often called:", choices:["The Move Over law","Zero Tolerance law","Implied Consent law","Basic Speed law"], a:1, ex:"Zero Tolerance laws set a much lower BAC threshold (commonly 0.02%) for drivers under 21."},
+{cat:"Alcohol & Drugs", q:"Refusing a chemical (breath/blood) test when lawfully requested can result in penalties under:", choices:["The Move Over law","Implied Consent law","The Basic Speed law","Zero Tolerance law only"], a:1, ex:"Implied Consent laws mean that by driving, you've already agreed to chemical testing; refusal carries its own penalties."},
+{cat:"Alcohol & Drugs", q:"For commercial driver's license (CDL) holders, the legal BAC limit while operating a commercial vehicle is:", choices:["0.08%","0.04%","0.02%","0.10%"], a:1, ex:"CDL holders face a stricter 0.04% BAC limit while operating a commercial motor vehicle."},
+{cat:"Alcohol & Drugs", q:"Mixing alcohol with certain medications can:", choices:["Cancel out impairing effects","Have no impact on driving ability","Intensify impairment beyond either substance alone","Only affect passengers, not the driver"], a:2, ex:"Combining alcohol with many medications can intensify drowsiness and impairment well beyond either substance alone."},
+{cat:"Alcohol & Drugs", q:"Open containers of alcohol in the passenger area of a moving vehicle are generally:", choices:["Allowed for passengers only","Prohibited for driver and passengers alike","Allowed if the driver hasn't been drinking","Only restricted for drivers under 21"], a:1, ex:"Open container laws typically prohibit open alcoholic beverages anywhere in the passenger compartment, not just for the driver."},
+{cat:"Alcohol & Drugs", q:"A first-offense DUI conviction can result in:", choices:["No real consequences","License suspension, fines, and possible jail time","Only a warning letter","A permanent ban from ever reapplying"], a:1, ex:"Even a first DUI conviction typically brings license suspension, fines, and possible jail time, among other penalties."},
+{cat:"Alcohol & Drugs", q:"Driving while impaired by legally prescribed medication:", choices:["Is always legal since it's prescribed","Can still be illegal and dangerous if it affects your driving ability","Only matters for controlled substances","Is only a concern for commercial drivers"], a:1, ex:"Even legal, prescribed medications can impair reaction time and judgment, and driving impaired by them can still be illegal."},
+{cat:"Alcohol & Drugs", q:"An ignition interlock device is sometimes required after a DUI conviction to:", choices:["Track your driving speed","Prevent the vehicle from starting if alcohol is detected on the driver's breath","Automatically call police if you speed","Limit the vehicle to daytime use only"], a:1, ex:"Interlock devices require a breath sample below a set limit before the vehicle will start."},
+{cat:"Alcohol & Drugs", q:"Coffee, cold showers, or fresh air will:", choices:["Quickly sober up an impaired driver","Not actually speed up how fast the body clears alcohol","Lower blood alcohol content instantly","Make it legal to drive at a higher BAC"], a:1, ex:"Only time allows the body to metabolize alcohol; none of these common myths actually speed up sobering up."},
+
+/* ---- Seatbelts & Restraints ---- */
+{cat:"Seatbelts & Restraints", q:"In Arkansas, who is required to wear a seatbelt?", choices:["Only the driver","Only front-seat occupants","Front-seat occupants, with additional rules for younger rear passengers","No one; it is optional"], a:2, ex:"Arkansas law requires front-seat occupants to buckle up, with separate child/booster seat requirements for younger passengers."},
+{cat:"Seatbelts & Restraints", q:"A rear-facing car seat should generally be used for:", choices:["All passengers regardless of age","Infants and young toddlers per the seat's height/weight limits","Only newborns during the first week","Teenagers under 16"], a:1, ex:"Rear-facing seats are used for infants and toddlers until they exceed the seat manufacturer's height and weight limits."},
+{cat:"Seatbelts & Restraints", q:"Airbags are designed to work:", choices:["As a replacement for seatbelts","Together with a properly worn seatbelt","Only in the rear seats","Only during low-speed crashes"], a:1, ex:"Airbags supplement seatbelts; they aren't a substitute and are most effective when the seatbelt is worn."},
+{cat:"Seatbelts & Restraints", q:"A booster seat is generally used for a child who:", choices:["Has outgrown a forward-facing harness seat but isn't yet big enough for an adult belt alone","Is still a newborn infant","Is old enough to drive","Never needs any restraint once in school"], a:0, ex:"Booster seats raise a child so the adult seatbelt fits properly across the chest and hips, not the neck or belly."},
+{cat:"Seatbelts & Restraints", q:"A rear-facing infant car seat should never be placed:", choices:["In the back seat","In the front seat of a vehicle with an active passenger airbag","In the center rear seating position","In a vehicle with side airbags"], a:1, ex:"A deploying front airbag can seriously injure an infant in a rear-facing seat; keep rear-facing seats in the back."},
+{cat:"Seatbelts & Restraints", q:"A pregnant driver or passenger should wear the lap belt:", choices:["Across the top of the belly","Low across the hips, below the belly, with the shoulder belt across the chest","Removed entirely for comfort","Only if involved in a long trip"], a:1, ex:"Positioning the lap belt low across the hips (not the belly) is the safer way for pregnant occupants to wear a seatbelt."},
+
+/* ---- Sharing the Road ---- */
+{cat:"Sharing the Road", q:"When you see a stopped school bus with flashing red lights on a two-lane road, you should:", choices:["Pass carefully at reduced speed","Stop until the lights stop flashing and children are clear","Only stop if children are visible","Proceed if no oncoming traffic is present"], a:1, ex:"Traffic in both directions must stop for a school bus with flashing red lights on most roads, resuming only once the lights stop."},
+{cat:"Sharing the Road", q:"When approaching a stopped emergency vehicle with flashing lights on the shoulder, the Move Over law requires you to:", choices:["Maintain your current lane and speed","Move over a lane if possible, or slow down significantly","Stop completely in your lane","Flash your headlights and continue at normal speed"], a:1, ex:"Move Over laws require changing lanes away from the stopped vehicle when safe, or slowing down significantly if you can't."},
+{cat:"Sharing the Road", q:"When sharing the road with a large truck, you should avoid lingering in a truck's:", choices:["Front bumper area only","Blind spots, especially alongside the rear of the trailer","Turn signal path","Fuel tank area"], a:1, ex:"Large trucks have significant blind spots along their sides and rear; avoid lingering there."},
+{cat:"Sharing the Road", q:"When passing a bicyclist, you should generally:", choices:["Honk before passing","Leave a safe clearance distance when passing", "Pass only if the cyclist waves you by","Straddle the center line at all times"], a:1, ex:"Drivers should leave a safe passing distance when overtaking a bicyclist rather than passing too closely."},
+{cat:"Sharing the Road", q:"Motorcycles are entitled to:", choices:["A smaller portion of a lane than cars","The full width of a traffic lane, like any other vehicle","No right-of-way at intersections","Only the shoulder of the road"], a:1, ex:"A motorcycle is entitled to use a full lane, and other vehicles should not try to share a lane with one."},
+{cat:"Sharing the Road", q:"Because motorcycles are smaller and harder to see, drivers should:", choices:["Assume they aren't really there","Check mirrors and blind spots extra carefully before changing lanes or turning","Only worry about them on highways","Follow them more closely than cars"], a:1, ex:"A motorcycle's smaller profile makes it easy to miss; extra visual checks help prevent turning or merging into one."},
+{cat:"Sharing the Road", q:"When you see a slow-moving vehicle sign (an orange-red reflective triangle), it usually marks:", choices:["A police vehicle","Farm equipment or another slow-moving vehicle","An ambulance","A school bus"], a:1, ex:"That triangular emblem identifies vehicles, often farm equipment, that travel well below normal road speeds."},
+{cat:"Sharing the Road", q:"When approaching a horse-drawn vehicle or livestock on the road, you should:", choices:["Honk to clear the way quickly","Slow down, give extra space, and avoid sudden noises","Pass as close as possible to save time","Flash your high beams repeatedly"], a:1, ex:"Sudden noises or close passing can spook animals; slow down and give them plenty of room."},
+{cat:"Sharing the Road", q:"At a railroad crossing without gates or lights, you should:", choices:["Cross immediately without slowing","Slow down, look both ways, and listen for a train before crossing","Only stop if you hear a horn","Always come to a full stop even with no train present"], a:1, ex:"Even without gates or lights, you must look and listen for an approaching train before crossing the tracks."},
+{cat:"Sharing the Road", q:"Racing a train to a crossing before the gates come down is:", choices:["A reasonable way to save time","Extremely dangerous, since trains cannot stop quickly", "Only risky for large vehicles","Fine if your car is fast enough"], a:1, ex:"Trains take a very long distance to stop; never try to beat one across a crossing."},
+{cat:"Sharing the Road", q:"When a transit bus signals and begins pulling away from a bus stop, drivers behind should:", choices:["Speed around it immediately","Yield and allow it back into traffic when safe","Always pass on the right","Ignore its signal"], a:1, ex:"Buses re-entering traffic from a stop should be given the opportunity to merge safely, similar to any merging vehicle."},
+{cat:"Sharing the Road", q:"Pedestrians crossing outside of a marked crosswalk are:", choices:["Never entitled to any caution from drivers","Still owed reasonable caution and care by drivers, even though they don't have full right-of-way","Automatically at fault in any collision","Only a concern in school zones"], a:1, ex:"Even where a pedestrian doesn't have the right-of-way, drivers must still exercise due care to avoid hitting them."},
+
+/* ---- Adverse Conditions ---- */
+{cat:"Adverse Conditions", q:"If your vehicle begins to hydroplane, you should:", choices:["Brake hard immediately","Ease off the gas and steer straight until control returns","Turn the wheel sharply","Accelerate to power through it"], a:1, ex:"Easing off the accelerator and steering straight helps the tires regain contact with the road during hydroplaning."},
+{cat:"Adverse Conditions", q:"When driving in dense fog, you should use:", choices:["High-beam headlights", "Low-beam headlights (and fog lights if equipped)","No headlights, to avoid glare","Hazard lights while moving at normal speed"], a:1, ex:"High beams reflect off fog and reduce visibility; low beams (or fog lights) work better."},
+{cat:"Adverse Conditions", q:"On snow or ice, stopping distances compared to dry pavement are:", choices:["The same","Shorter","Significantly longer","Irrelevant if you have four-wheel drive"], a:2, ex:"Reduced traction on snow and ice greatly increases stopping distance, regardless of drivetrain."},
+{cat:"Adverse Conditions", q:"If a tire blows out while driving, you should:", choices:["Brake hard immediately","Grip the wheel firmly, ease off the gas, and slow gradually","Accelerate to maintain control","Turn sharply toward the shoulder"], a:1, ex:"Hold the wheel steady, let off the gas, and brake gently once the vehicle is under control after a blowout."},
+{cat:"Adverse Conditions", q:"Driving at night, you should adjust your speed so you can stop within:", choices:["The distance lit by your headlights","Twice the distance lit by your headlights","Any distance, since streetlights help","There's no need to adjust speed at night"], a:0, ex:"At night you should be able to stop within the distance illuminated by your headlights."},
+{cat:"Adverse Conditions", q:"When driving in strong crosswinds, especially in a high-profile vehicle, you should:", choices:["Speed up to punch through the wind","Grip the wheel firmly and reduce your speed","Let go of the wheel briefly to relax","Ignore it; wind rarely affects vehicles"], a:1, ex:"Strong winds can push a vehicle off course; slowing down and holding the wheel firmly helps you stay in control."},
+{cat:"Adverse Conditions", q:"When facing direct sun glare, it helps to:", choices:["Stare directly at the sun to adjust your eyes","Use your visor or sunglasses and increase following distance","Turn on your high beams","Close your eyes briefly"], a:1, ex:"Blocking glare with a visor or sunglasses, and giving extra space, helps compensate for reduced visibility."},
+{cat:"Adverse Conditions", q:"Bridges and overpasses tend to freeze:", choices:["Later than the rest of the road","Before other parts of the roadway, since cold air surrounds them on all sides","Never, since they're elevated","Only in extremely rare cases"], a:1, ex:"Bridges and overpasses lose heat from both top and bottom, so they often ice over before other road sections."},
+{cat:"Adverse Conditions", q:"When approaching a flooded roadway with moving water, you should:", choices:["Drive through slowly if your vehicle is large","Turn around and find another route","Test the depth by walking into it first, then drive through","Speed through quickly to avoid stalling"], a:1, ex:"Even shallow moving water can sweep a vehicle away; it's safest to turn around rather than attempt to cross."},
+{cat:"Adverse Conditions", q:"If your vehicle starts to skid on ice, you should generally:", choices:["Brake hard and turn away from the skid","Ease off the gas and steer in the direction you want the front of the car to go","Accelerate hard to power out of it","Shift into park"], a:1, ex:"Easing off the gas and steering gently toward your intended path helps regain traction during a skid."},
+
+/* ---- Parking & Stopping ---- */
+{cat:"Parking & Stopping", q:"You may not park within how many feet of a fire hydrant in most jurisdictions?", choices:["3 feet","10 feet","15 feet","30 feet"], a:2, ex:"A common standard is no parking within 15 feet of a fire hydrant, though local rules can vary slightly."},
+{cat:"Parking & Stopping", q:"When parallel parking uphill with no curb, your front wheels should be turned:", choices:["Toward the road (left)","Away from the road (right), so the car rolls into the curb area or off the road","Straight ahead only","It does not matter"], a:1, ex:"Uphill with no curb, turn wheels away from traffic so the car rolls away from the road if it moves."},
+{cat:"Parking & Stopping", q:"When parking downhill facing a curb, your front wheels should be turned:", choices:["Toward the curb, so the car rolls into it if it moves","Away from the curb","Straight, regardless of grade","It does not matter with the parking brake on"], a:0, ex:"Facing downhill, turning wheels toward the curb lets the curb stop the car from rolling into traffic."},
+{cat:"Parking & Stopping", q:"Parking is generally prohibited on a roadway when it is within how many feet of a stop sign or crosswalk?", choices:["5 feet","10-20 feet, depending on local rules","50 feet","100 feet"], a:1, ex:"Most jurisdictions prohibit parking a set distance (often 10-20 feet) from crosswalks and stop signs to preserve visibility."},
+{cat:"Parking & Stopping", q:"Before exiting a parallel parking space, you should:", choices:["Just pull out; other drivers will adjust","Signal and check mirrors and blind spots before merging","Honk your horn and pull out","Reverse first regardless of traffic"], a:1, ex:"Always signal and check mirrors/blind spots before merging back into traffic from a parked position."},
+{cat:"Parking & Stopping", q:"Parking in a space marked for accessible/handicap parking requires:", choices:["Nothing special, anyone may park there","A valid accessible parking permit or plate","Only being present for less than 5 minutes","Only applies to vans"], a:1, ex:"Accessible parking spaces are reserved for vehicles displaying a valid permit or plate for a person with a qualifying disability."},
+{cat:"Parking & Stopping", q:"If you must stop on a highway shoulder for an emergency, you should:", choices:["Stay in a travel lane instead","Pull as far onto the shoulder as possible and use hazard lights","Turn off all lights so as not to distract other drivers","Leave your vehicle in the roadway with the doors open"], a:1, ex:"Getting fully onto the shoulder and using hazard lights helps other drivers see and avoid your stopped vehicle."},
+
+/* ---- Intersections & Turns ---- */
+{cat:"Intersections & Turns", q:"Unless a sign prohibits it, turning right on red is allowed:", choices:["Immediately without stopping","Only after coming to a complete stop and checking for pedestrians and traffic","Never in Arkansas","Only for commercial vehicles"], a:1, ex:"A right turn on red generally requires a full stop first and yielding to pedestrians and cross traffic."},
+{cat:"Intersections & Turns", q:"When turning left from a one-way street onto another one-way street, you should turn into:", choices:["Any available lane","The lane nearest the center or left side of the road you're entering","Only the rightmost lane","It doesn't matter since it's one-way"], a:1, ex:"Turning from a one-way onto a one-way street, you generally move into the lane nearest the left, matching your turn direction."},
+{cat:"Intersections & Turns", q:"At a blind intersection with limited visibility and no signals, you should:", choices:["Proceed at normal speed since you have the right-of-way","Slow down, cover the brake, and edge forward cautiously to check for cross traffic","Speed through quickly to minimize exposure","Always wait for another driver to wave you through"], a:1, ex:"Where visibility is poor, slowing and creeping forward carefully helps you spot cross traffic before committing."},
+{cat:"Intersections & Turns", q:"When turning across several lanes of traffic, you should generally turn into:", choices:["Any lane you like once you've cleared the intersection","The lane closest to your starting position (nearest lane) that corresponds to your turn","The farthest lane away","Whichever lane has the least traffic"], a:1, ex:"Turning into the nearest corresponding lane keeps your movement predictable and avoids cutting across multiple lanes at once."},
+{cat:"Intersections & Turns", q:"A U-turn is generally prohibited:", choices:["On any two-lane road","Where a sign specifically prohibits it or visibility is limited (such as near a curve or hill)","Only within school zones","Only at four-way stops"], a:1, ex:"U-turns are illegal where signs prohibit them or where visibility is too limited to make the turn safely."},
+{cat:"Intersections & Turns", q:"A three-point turn to reverse direction should only be attempted:", choices:["On busy highways during rush hour","On a quiet street with good visibility in both directions and no oncoming traffic","At a red light with cars behind you","On a curve or hill"], a:1, ex:"Three-point turns need clear sightlines and low traffic; busy roads, curves, or hills make them unsafe."},
+{cat:"Intersections & Turns", q:"When merging onto a highway from an on-ramp, you should:", choices:["Stop at the end of the ramp and wait for a gap","Match the speed of highway traffic and merge into a gap","Force your way in regardless of gaps","Merge only if you have the right-of-way over all lanes"], a:1, ex:"Use the ramp to accelerate to highway speed, then merge smoothly into an available gap."},
+{cat:"Intersections & Turns", q:"Before starting any turn, a driver should:", choices:["Turn the wheel first, then check mirrors","Signal, check mirrors and blind spots, then turn","Only signal if other cars are visible","Brake hard right before turning"], a:1, ex:"Signal your intent early, verify it's clear via mirrors and a blind-spot check, then execute the turn."},
+
+/* ---- Traffic Laws ---- */
+{cat:"Traffic Laws", q:"Texting while driving in Arkansas is:", choices:["Legal for all drivers","Banned for all drivers","Banned only for drivers under 18, legal otherwise","Only restricted in school zones"], a:1, ex:"Arkansas law bans texting while driving for all drivers, with additional cellphone restrictions for younger or novice drivers."},
+{cat:"Traffic Laws", q:"If your vehicle's brakes fail, one recommended action is to:", choices:["Turn off the engine immediately at full speed","Pump the brake pedal and shift to a lower gear to slow down","Continue at the same speed until you reach a repair shop","Jump out of the vehicle"], a:1, ex:"Pumping the brakes can build pressure, and downshifting uses engine braking to help slow the vehicle safely."},
+{cat:"Traffic Laws", q:"Aggressive driving behaviors like tailgating and weaving through traffic:", choices:["Are safe as long as you're skilled","Increase crash risk and are illegal or ticketable in many situations","Are only a concern for professional drivers","Save so much time they're worth the risk"], a:1, ex:"Aggressive driving significantly raises crash risk and can result in citations regardless of driver skill."},
+{cat:"Traffic Laws", q:"If you feel drowsy while driving, the safest action is to:", choices:["Turn up the radio and push through","Open a window and keep driving","Pull over at a safe location and rest","Drink caffeine and continue at higher speed"], a:2, ex:"Only rest actually restores alertness; stopping in a safe location is the reliable fix for drowsy driving."},
+{cat:"Traffic Laws", q:"When following an emergency vehicle responding with lights and siren, you should:", choices:["Follow closely to get through intersections with it","Keep a safe distance behind it (often a few hundred feet)","Try to pass it once it slows down","Match its speed exactly at close range"], a:1, ex:"Keeping well back from a responding emergency vehicle protects you if it needs to brake suddenly or maneuver."},
+{cat:"Traffic Laws", q:"Passing another vehicle on the right is generally allowed:", choices:["Never, under any circumstance","Only in specific situations, like a multi-lane road or when the vehicle ahead is turning left","Anytime you're in a hurry","Only on the interstate"], a:1, ex:"Right-side passing is legal only in limited situations, such as multi-lane roads or when a vehicle ahead is signaling a left turn."},
+{cat:"Traffic Laws", q:"Reckless driving is generally defined as:", choices:["Any speed over the limit by 1 mph","Driving with a willful or wanton disregard for the safety of persons or property","Driving a vehicle with expired tags","Failing to use a turn signal once"], a:1, ex:"Reckless driving involves a serious, willful disregard for safety, not just a minor technical violation."},
+{cat:"Traffic Laws", q:"To legally operate a vehicle in Arkansas, a driver is generally required to carry:", choices:["No insurance is required","At least the state-required minimum liability insurance","Only insurance for vehicles over a certain value","Insurance only if driving on the interstate"], a:1, ex:"Drivers are required to carry at least the state's minimum liability insurance coverage to drive legally."},
+{cat:"Traffic Laws", q:"If your turn signals stop working, you should:", choices:["Never turn until they're fixed","Use a hand signal out the window as needed","Continue turning without signaling at all","Only drive at night"], a:1, ex:"Hand signals can substitute for broken turn signals so other drivers still know your intentions."},
+{cat:"Traffic Laws", q:"Distracted driving includes activities such as:", choices:["Only using a handheld phone","Texting, eating, grooming, or adjusting devices while driving","Only talking to passengers","Only adjusting the radio"], a:1, ex:"Distracted driving covers any activity that takes attention off the road, not just phone use."},
+{cat:"Traffic Laws", q:"When you encounter a funeral procession with a police escort, other drivers should generally:", choices:["Cut through the procession whenever there's a gap","Yield to the procession and not break into it", "Ignore it and proceed as normal","Pass the procession at high speed"], a:1, ex:"Funeral processions escorted by police are generally treated as a single unit that other traffic should not break into."},
+{cat:"Traffic Laws", q:"On most roads, when should you dim your high-beam headlights for an oncoming vehicle?", choices:["Only if the other driver flashes first","Well before the vehicles meet, so as not to blind the other driver","Only after you've already passed each other","High beams should stay on regardless"], a:1, ex:"Dim your high beams with plenty of distance before meeting oncoming traffic to avoid blinding the other driver."},
+
+/* ---- Emergencies & Mechanical ---- */
+{cat:"Emergencies & Mechanical", q:"If the engine compartment catches fire while driving, you should:", choices:["Keep driving to the nearest gas station","Pull over, turn off the engine, get everyone away from the vehicle, and call for help","Open the hood immediately while still moving","Pour water on the engine while it's running"], a:1, ex:"Stopping, shutting off the engine, and moving away from the vehicle is safest; opening the hood can feed a fire more oxygen."},
+{cat:"Emergencies & Mechanical", q:"If the accelerator sticks and won't return, you should:", choices:["Turn off the engine immediately while at highway speed","Shift to neutral, brake firmly, and steer to a safe stop","Pump the gas pedal repeatedly","Turn the radio off and hope it resolves itself"], a:1, ex:"Shifting to neutral disconnects power to the wheels, letting you brake and steer to a safe stop."},
+{cat:"Emergencies & Mechanical", q:"If your headlights suddenly fail at night, you should:", choices:["Continue at normal speed using other cars' lights","Turn on hazard flashers and carefully pull off the road as soon as safely possible","Use your phone flashlight out the window","Speed up to reach a well-lit area faster"], a:1, ex:"Hazard flashers help other drivers see you while you carefully get off the roadway."},
+{cat:"Emergencies & Mechanical", q:"If your vehicle stalls while sitting on railroad tracks, you should:", choices:["Stay inside and keep trying to restart it","Exit immediately and move well away from the tracks, then call for help","Try to push the car off using the ignition","Wait for a train to see you and stop"], a:1, ex:"Get everyone out and away from the tracks immediately; a train cannot stop in time even if it sees your car."},
+{cat:"Emergencies & Mechanical", q:"Immediately after being involved in a collision, you should:", choices:["Leave the scene right away if there's no visible damage","Stop, check for injuries, and exchange information as required","Only stop if a passenger insists","Drive off if the other driver seems upset"], a:1, ex:"Stopping, checking for injuries, and exchanging information is required after most collisions, regardless of how minor it looks."},
+{cat:"Emergencies & Mechanical", q:"If your steering suddenly feels unresponsive or fails, you should:", choices:["Accelerate to try to regain control","Ease off the gas, brake gradually, and try to coast safely to the shoulder","Turn off the engine immediately at speed","Jump out while the vehicle is moving"], a:1, ex:"Gradual braking while easing off the gas gives you the best chance to bring the vehicle to a controlled stop."},
+
+/* ---- Highway Driving ---- */
+{cat:"Highway Driving", q:"When entering a highway from an acceleration lane, you should:", choices:["Enter at a slow, cautious speed regardless of highway traffic","Accelerate to match the speed of highway traffic before merging","Stop at the end of the ramp first","Merge immediately regardless of gaps"], a:1, ex:"The acceleration lane exists so you can match highway speed before merging into the flow of traffic."},
+{cat:"Highway Driving", q:"When preparing to exit a highway, you should:", choices:["Slow down while still in a through lane","Move into the exit lane in advance, then reduce speed once on the ramp","Stop in the through lane before exiting","Exit from any lane at the last second"], a:1, ex:"Move into the exit lane ahead of time and save most of your braking for the ramp itself, not the through lanes."},
+{cat:"Highway Driving", q:"On a multi-lane highway, the left lane is generally intended for:", choices:["Slower traffic to stay out of the way","Passing, with drivers returning to the right after overtaking","Parking during emergencies","Trucks only"], a:1, ex:"The left lane is typically a passing lane; drivers should move back right after completing a pass."},
+{cat:"Highway Driving", q:"Stopping on a highway shoulder is appropriate:", choices:["Whenever you want to check your phone","Only for genuine emergencies", "To let passengers switch seats casually","To take photos of scenery"], a:1, ex:"Highway shoulders are for emergencies, not routine stops; use a proper rest area or exit for anything else."},
+{cat:"Highway Driving", q:"Weaving in and out of highway lanes to gain a few car lengths is:", choices:["A smart way to save time in heavy traffic","Dangerous and increases crash risk for little real benefit","Only risky at night","Required when traffic is congested"], a:1, ex:"Frequent lane changes in heavy traffic raise collision risk while rarely saving meaningful time."},
+{cat:"Highway Driving", q:"Some interstates post a minimum speed limit in addition to a maximum because:", choices:["Driving too slowly can also create a hazard by disrupting traffic flow","Slower driving is always safer with no downside","Minimum limits are purely about fuel economy","There is no such thing as a minimum speed limit"], a:0, ex:"Driving unusually slowly on a highway can be just as hazardous as speeding, since it disrupts the flow of faster traffic."}
+];
+
+/* ======================= STATE ======================= */
+let fcOrder = shuffleArr(QUESTIONS.map((_,i)=>i));
+let fcIndex = 0;
+
+let quizSet = [];
+let quizIndex = 0;
+let quizWrong = 0;
+let quizCorrect = 0;
+let quizAnswered = false;
+let quizReview = [];
+const QUIZ_LEN = 25;
+const QUIZ_MAX_WRONG = 5;
+
+let marOrder = [];
+let marIndex = 0;
+let marCorrect = 0;
+let marWrong = 0;
+let marAnswered = false;
+let marReview = [];
+
+/* ======================= VIEW NAVIGATION ======================= */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('[data-goto]').forEach(el=>{
+  el.addEventListener('click', ()=> showView(el.getAttribute('data-goto')));
+});
+document.getElementById('home-link').addEventListener('click', ()=> showView('menu'));
+
+function shuffleArr(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* Menu stats */
+(function initMenu(){
+  const cats = new Set(QUESTIONS.map(q=>q.cat));
+  document.getElementById('menu-total-count').textContent = QUESTIONS.length + ' questions';
+  document.getElementById('menu-cat-count').textContent = cats.size + ' categories';
+  document.getElementById('marathon-total-btn').textContent = QUESTIONS.length;
+})();
+
+/* ======================= FLASHCARDS ======================= */
+function renderFlashcard(){
+  const q = QUESTIONS[fcOrder[fcIndex]];
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('fc-cat').textContent = q.cat;
+  document.getElementById('fc-count').textContent = (fcIndex+1) + ' / ' + QUESTIONS.length;
+  document.getElementById('fc-front').textContent = q.q;
+  document.getElementById('fc-answer').textContent = q.choices[q.a];
+  document.getElementById('fc-explain').textContent = q.ex;
+}
+document.getElementById('flashcard').addEventListener('click', function(){
+  this.classList.toggle('flipped');
+});
+document.getElementById('fc-next').addEventListener('click', ()=>{
+  fcIndex = (fcIndex+1) % fcOrder.length;
+  renderFlashcard();
+});
+document.getElementById('fc-prev').addEventListener('click', ()=>{
+  fcIndex = (fcIndex-1+fcOrder.length) % fcOrder.length;
+  renderFlashcard();
+});
+document.getElementById('fc-shuffle').addEventListener('click', ()=>{
+  fcOrder = shuffleArr(QUESTIONS.map((_,i)=>i));
+  fcIndex = 0;
+  renderFlashcard();
+});
+renderFlashcard();
+
+/* ======================= QUIZ MODE ======================= */
+function startQuiz(){
+  const idxs = shuffleArr(QUESTIONS.map((_,i)=>i)).slice(0, QUIZ_LEN);
+  quizSet = idxs.map(i=>QUESTIONS[i]);
+  quizIndex = 0; quizWrong = 0; quizCorrect = 0; quizAnswered = false; quizReview = [];
+  document.getElementById('quiz-setup').style.display='none';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-play').style.display='block';
+  renderStrikes();
+  renderQuizQuestion();
+}
+function renderStrikes(){
+  const el = document.getElementById('quiz-strikes');
+  el.innerHTML='';
+  for(let i=0;i<QUIZ_MAX_WRONG+1;i++){
+    const d = document.createElement('div');
+    d.className='strike-dot'+(i<quizWrong?' used':'');
+    el.appendChild(d);
+  }
+}
+function renderQuizQuestion(){
+  quizAnswered = false;
+  const q = quizSet[quizIndex];
+  document.getElementById('quiz-progress-label').textContent = 'Q'+(quizIndex+1)+' / '+QUIZ_LEN;
+  document.getElementById('quiz-progress-fill').style.width = (quizIndex/QUIZ_LEN*100)+'%';
+  document.getElementById('quiz-cat').textContent = q.cat;
+  document.getElementById('quiz-question').textContent = q.q;
+  const cWrap = document.getElementById('quiz-choices');
+  cWrap.innerHTML = '';
+  q.choices.forEach((choiceText, i)=>{
+    const b = document.createElement('button');
+    b.className='choice';
+    b.textContent = choiceText;
+    b.addEventListener('click', ()=>answerQuiz(i));
+    cWrap.appendChild(b);
+  });
+  document.getElementById('quiz-feedback').className='feedback';
+  document.getElementById('quiz-next').style.display='none';
+}
+function answerQuiz(i){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const q = quizSet[quizIndex];
+  const correct = i===q.a;
+  const buttons = document.querySelectorAll('#quiz-choices .choice');
+  buttons.forEach((b,idx)=>{
+    b.disabled = true;
+    if(idx===q.a) b.classList.add('correct');
+    else if(idx===i) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  const fb = document.getElementById('quiz-feedback');
+  fb.classList.add('show', correct?'ok':'bad');
+  fb.innerHTML = '<span class="lbl">'+(correct?'Correct':'Not quite')+'</span>'+q.ex;
+  if(correct) quizCorrect++; else { quizWrong++; renderStrikes(); }
+  quizReview.push({q:q.q, your: q.choices[i], correctAns:q.choices[q.a], correct});
+  document.getElementById('quiz-next').style.display='block';
+  if(quizWrong > QUIZ_MAX_WRONG){
+    document.getElementById('quiz-next').textContent = 'See Result \u2192';
+  }
+}
+document.getElementById('quiz-next').addEventListener('click', ()=>{
+  if(quizWrong > QUIZ_MAX_WRONG || quizIndex+1>=QUIZ_LEN){
+    finishQuiz();
+  } else {
+    quizIndex++;
+    renderQuizQuestion();
+  }
+  document.getElementById('quiz-next').textContent = 'Next Question \u2192';
+});
+function finishQuiz(){
+  document.getElementById('quiz-play').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  const passed = quizWrong <= QUIZ_MAX_WRONG;
+  const badge = document.getElementById('quiz-badge');
+  badge.className='badge '+(passed?'pass':'fail');
+  badge.textContent = passed?'PASS':'FAIL';
+  document.getElementById('quiz-result-title').textContent = passed? 'You passed!' : 'Not this time';
+  document.getElementById('quiz-result-sub').textContent = passed
+    ? 'You missed '+quizWrong+' of '+QUIZ_LEN+' \u2014 within the 5-miss limit, just like the real test.'
+    : 'You missed '+quizWrong+' of '+QUIZ_LEN+' \u2014 more than 5 wrong means a fail on test day. Review below and try again.';
+  document.getElementById('quiz-stat-correct').textContent = quizCorrect;
+  document.getElementById('quiz-stat-wrong').textContent = quizWrong;
+  buildReview('quiz-review-list', quizReview);
+}
+document.getElementById('quiz-quit').addEventListener('click', ()=>{
+  document.getElementById('quiz-play').style.display='none';
+  document.getElementById('quiz-setup').style.display='block';
+});
+document.getElementById('quiz-start').addEventListener('click', startQuiz);
+document.getElementById('quiz-retry').addEventListener('click', startQuiz);
+document.getElementById('quiz-review-toggle').addEventListener('click', function(){
+  document.getElementById('quiz-review-list').classList.toggle('show');
+});
+
+function buildReview(elId, list){
+  const el = document.getElementById(elId);
+  el.innerHTML='';
+  list.forEach((item, i)=>{
+    const div = document.createElement('div');
+    div.className='review-item'+(item.correct?'':' wrong');
+    div.innerHTML = '<div class="q">'+(i+1)+'. '+item.q+'</div>'+
+      '<div class="ans">'+(item.correct
+        ? '<span class="correct-ans">Correct: '+item.correctAns+'</span>'
+        : 'Your answer: <span class="you">'+item.your+'</span> &middot; <span class="correct-ans">Correct: '+item.correctAns+'</span>')+
+      '</div>';
+    el.appendChild(div);
+  });
+}
+
+/* ======================= MARATHON MODE ======================= */
+function startMarathon(){
+  marOrder = shuffleArr(QUESTIONS.map((_,i)=>i));
+  marIndex = 0; marCorrect = 0; marWrong = 0; marAnswered = false; marReview = [];
+  document.getElementById('marathon-setup').style.display='none';
+  document.getElementById('marathon-result').style.display='none';
+  document.getElementById('marathon-play').style.display='block';
+  renderMarathonQuestion();
+}
+function renderMarathonQuestion(){
+  marAnswered = false;
+  const q = QUESTIONS[marOrder[marIndex]];
+  document.getElementById('marathon-progress-label').textContent = 'Q'+(marIndex+1)+' / '+marOrder.length;
+  document.getElementById('marathon-progress-fill').style.width = (marIndex/marOrder.length*100)+'%';
+  document.getElementById('marathon-score').textContent = marCorrect+' correct';
+  document.getElementById('marathon-cat').textContent = q.cat;
+  document.getElementById('marathon-question').textContent = q.q;
+  const cWrap = document.getElementById('marathon-choices');
+  cWrap.innerHTML='';
+  q.choices.forEach((choiceText,i)=>{
+    const b = document.createElement('button');
+    b.className='choice';
+    b.textContent = choiceText;
+    b.addEventListener('click', ()=>answerMarathon(i));
+    cWrap.appendChild(b);
+  });
+  document.getElementById('marathon-feedback').className='feedback';
+  document.getElementById('marathon-next').style.display='none';
+}
+function answerMarathon(i){
+  if(marAnswered) return;
+  marAnswered = true;
+  const q = QUESTIONS[marOrder[marIndex]];
+  const correct = i===q.a;
+  const buttons = document.querySelectorAll('#marathon-choices .choice');
+  buttons.forEach((b,idx)=>{
+    b.disabled = true;
+    if(idx===q.a) b.classList.add('correct');
+    else if(idx===i) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  const fb = document.getElementById('marathon-feedback');
+  fb.classList.add('show', correct?'ok':'bad');
+  fb.innerHTML = '<span class="lbl">'+(correct?'Correct':'Not quite')+'</span>'+q.ex;
+  if(correct) marCorrect++; else { marWrong++; marReview.push({q:q.q, your:q.choices[i], correctAns:q.choices[q.a], correct:false}); }
+  document.getElementById('marathon-next').style.display='block';
+  if(marIndex+1>=marOrder.length){
+    document.getElementById('marathon-next').textContent = 'See Result \u2192';
+  }
+}
+document.getElementById('marathon-next').addEventListener('click', ()=>{
+  if(marIndex+1>=marOrder.length){
+    finishMarathon();
+  } else {
+    marIndex++;
+    renderMarathonQuestion();
+  }
+  document.getElementById('marathon-next').textContent = 'Next Question \u2192';
+});
+function finishMarathon(){
+  document.getElementById('marathon-play').style.display='none';
+  document.getElementById('marathon-result').style.display='block';
+  document.getElementById('marathon-result-sub').textContent =
+    'You got '+marCorrect+' of '+marOrder.length+' correct ('+Math.round(marCorrect/marOrder.length*100)+'%).';
+  document.getElementById('marathon-stat-correct').textContent = marCorrect;
+  document.getElementById('marathon-stat-wrong').textContent = marWrong;
+  buildReview('marathon-review-list', marReview);
+}
+document.getElementById('marathon-quit').addEventListener('click', ()=>{
+  document.getElementById('marathon-play').style.display='none';
+  document.getElementById('marathon-setup').style.display='block';
+});
+document.getElementById('marathon-start').addEventListener('click', startMarathon);
+document.getElementById('marathon-retry').addEventListener('click', startMarathon);
+document.getElementById('marathon-review-toggle').addEventListener('click', function(){
+  document.getElementById('marathon-review-list').classList.toggle('show');
+});
+</script>
+</body>
+</html>
